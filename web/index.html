@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="stockflow">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>stockflow</title>
+  <link rel="manifest" href="manifest.json">
+  <!-- html5-qrcode library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <!-- Global functions for html5-qrcode integration with Flutter -->
+  <script>
+    let html5QrCodeScanner = null;
+    let barcodeCallback = null;
+    let pendingStop = null;
+
+    window.initializeScannerInDiv = function(divId) {
+      const div = document.getElementById(divId);
+      if (!div) {
+        console.error("Div with id", divId, "not found!");
+        return;
+      }
+
+      const startNewScanner = function() {
+        html5QrCodeScanner = new Html5Qrcode(divId);
+        html5QrCodeScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          (decodedText) => {
+            console.log("QR/Barcode detected:", decodedText);
+            if (barcodeCallback) {
+              barcodeCallback(decodedText);
+            }
+          },
+          (errorMessage) => {
+            // Ignore scan errors
+          }
+        ).catch(err => console.error("Error starting scanner:", err));
+      };
+
+      // Wait for any pending stop operation to actually complete before starting a new scan
+      if (pendingStop) {
+        pendingStop.then(startNewScanner).catch(startNewScanner);
+      } else {
+        startNewScanner();
+      }
+    };
+
+    window.stopScanner = function() {
+      if (html5QrCodeScanner) {
+        const scannerToStop = html5QrCodeScanner;
+        html5QrCodeScanner = null;
+        barcodeCallback = null;
+        pendingStop = scannerToStop.stop()
+          .then(() => scannerToStop.clear())
+          .catch(err => console.error("Error stopping scanner:", err))
+          .finally(() => { pendingStop = null; });
+      }
+    };
+
+    window.setBarcodeCallback = function(callback) {
+      barcodeCallback = callback;
+    };
+  </script>
+
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
