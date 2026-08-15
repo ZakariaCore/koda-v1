@@ -8,8 +8,9 @@ import '../state/app_state.dart';
 import '../widgets/top_bar.dart';
 
 class ProductAddScreen extends StatefulWidget {
-  const ProductAddScreen({super.key, this.barcode});
+  const ProductAddScreen({super.key, this.barcode, this.id});
   final String? barcode;
+  final int? id;
 
   @override
   State<ProductAddScreen> createState() => _ProductAddScreenState();
@@ -21,6 +22,9 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
   late final TextEditingController _salePriceController;
   late final TextEditingController _costPriceController;
 
+  bool get isEditMode => widget.id != null;
+  bool _isLoading = false;
+
   @override
   void initState() {
     super.initState();
@@ -28,6 +32,30 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
     _nameController = TextEditingController();
     _salePriceController = TextEditingController();
     _costPriceController = TextEditingController();
+    if (isEditMode) {
+      _loadProductForEdit();
+    }
+  }
+
+  Future<void> _loadProductForEdit() async {
+    setState(() {
+      _isLoading = true;
+    });
+    final db = await initDatabase();
+    final product = await getProductById(db, widget.id!);
+    if (product != null && mounted) {
+      setState(() {
+        _barcodeController.text = product.barcode;
+        _nameController.text = product.name;
+        _salePriceController.text = product.salePrice.toString();
+        _costPriceController.text = product.costPrice.toString();
+        _isLoading = false;
+      });
+    } else if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -81,28 +109,39 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
     }
 
     final db = await initDatabase();
-    final productId = await addProduct(
-      db,
-      profileId: appState.activeProfile!.id,
-      barcode: barcode,
-      name: name,
-      salePrice: isCashier ? double.tryParse(salePrice) ?? 0 : 0,
-      costPrice: isCashier ? double.tryParse(costPrice) ?? 0 : 0,
-      quantity: 0,
-      minQuantity: 0,
-      isRegistered: 1,
-      description: null,
-    );
 
-    await addMovement(
-      db,
-      productId: productId,
-      type: 'in',
-      quantity: 0,
-      quantityBefore: 0,
-      quantityAfter: 0,
-      notes: 'إضافة منتج جديد',
-    );
+    if (isEditMode) {
+      await updateProduct(
+        db,
+        widget.id!,
+        name: name,
+        salePrice: isCashier ? double.tryParse(salePrice) ?? 0 : null,
+        costPrice: isCashier ? double.tryParse(costPrice) ?? 0 : null,
+      );
+    } else {
+      final productId = await addProduct(
+        db,
+        profileId: appState.activeProfile!.id,
+        barcode: barcode,
+        name: name,
+        salePrice: isCashier ? double.tryParse(salePrice) ?? 0 : 0,
+        costPrice: isCashier ? double.tryParse(costPrice) ?? 0 : 0,
+        quantity: 0,
+        minQuantity: 0,
+        isRegistered: 1,
+        description: null,
+      );
+
+      await addMovement(
+        db,
+        productId: productId,
+        type: 'in',
+        quantity: 0,
+        quantityBefore: 0,
+        quantityAfter: 0,
+        notes: 'إضافة منتج جديد',
+      );
+    }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -120,12 +159,37 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
     final appState = context.watch<AppState>();
     final isCashier = appState.activeProfile?.type == 'cashier';
 
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFfaf9fe),
+        body: Column(
+          children: [
+            TopBar(
+              title: isEditMode ? 'تعديل منتج' : 'إضافة منتج',
+              onBackPress: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/tabs');
+                }
+              },
+            ),
+            const Expanded(
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFfaf9fe),
       body: Column(
         children: [
           TopBar(
-                title: 'إضافة منتج',
+                title: isEditMode ? 'تعديل منتج' : 'إضافة منتج',
                 onBackPress: () {
                   if (context.canPop()) {
                     context.pop();
@@ -160,6 +224,7 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
                               controller: _barcodeController,
                               textAlign: TextAlign.right,
                               keyboardType: TextInputType.number,
+                              enabled: !isEditMode,
                               decoration: InputDecoration(
                                 hintText: 'أدخل الباركود',
                                 hintStyle: const TextStyle(
@@ -167,7 +232,7 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
                                   fontSize: 14,
                                 ),
                                 filled: true,
-                                fillColor: const Color(0xFFEBEEF2),
+                                fillColor: isEditMode ? const Color(0xFFE0E2E8) : const Color(0xFFEBEEF2),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),

@@ -1,19 +1,29 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../config/environment.dart';
 
-// إعداد عميل Supabase باستخدام supabase_flutter
-// ملاحظة: detectSessionInUrl: false ليس له مكافئ مباشر في supabase_flutter، حيث تتعامل المكتبة مع هذا تلقائياً حسب المنصة
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-// قم بتهيئة Supabase مرة واحدة (يمكن أن يتم في main.dart بدلاً من هنا)
-// لاحقاً يمكن استدعاء Supabase.initialize في main()
 late final SupabaseClient supabase;
 
-// دالة مساعدة لتهيئة Supabase (استدعها في main.dart)
 Future<void> initializeSupabase() async {
+  if (kDebugMode) {
+    Environment.printDiagnostics();
+  }
+  _log('initializeSupabase',
+      'تهيئة Supabase: url="${Environment.supabaseUrl}", anonKey.length=${Environment.supabaseAnonKey.length}');
   await Supabase.initialize(
-    url: supabaseUrl,
-    publishableKey: supabaseAnonKey,
+    url: Environment.supabaseUrl,
+    publishableKey: Environment.supabaseAnonKey,
   );
   supabase = Supabase.instance.client;
+  _log('initializeSupabase', 'تهيئة Supabase اكتملت بنجاح — client isReady=${supabase == Supabase.instance.client}');
+}
+
+void _log(String tag, String message, [Object? error]) {
+  final ts = DateTime.now().toIso8601String().split('.').first;
+  final prefix = '[SupabaseClient/$tag] $ts';
+  if (error != null) {
+    debugPrint('$prefix — ❌ ERROR: $message | Details: $error');
+  } else {
+    debugPrint('$prefix — ℹ️ $message');
+  }
 }

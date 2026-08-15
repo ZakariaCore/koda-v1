@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart' hide TextDirection;
 import '../db/database.dart';
 import '../db/queries/invoices.dart';
@@ -78,194 +82,410 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     final notes = invoice!['notes'];
     final total = invoice!['total'] as num;
 
-    final html = '''
-      <!DOCTYPE html>
-      <html dir="rtl" lang="ar">
-      <head>
-        <meta charset="utf-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>StockFlow Invoice #$invoiceId</title>
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Tajawal:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { font-family: 'Cairo', sans-serif; background: white; color: #1e293b; direction: rtl; -webkit-print-color-adjust: exact; }
-          .page { max-width: 800px; margin: 0 auto; padding: 40px 32px; display: flex; flex-direction: column; min-height: 297mm; }
+    final darkBlue = PdfColor.fromInt(0xFF002B5B);
+    final gray = PdfColor.fromInt(0xFF5B6B79);
+    final lightBg = PdfColor.fromInt(0xFFF8FAFC);
+    final green = PdfColor.fromInt(0xFF00A86B);
+    final borderColor = PdfColor.fromInt(0xFFE2E8F0);
 
-          /* HEADER */
-          header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #E2E8F0; padding-bottom: 32px; margin-bottom: 32px; }
-          .brand h1 { font-family: 'Tajawal', sans-serif; font-size: 28px; font-weight: 800; color: #002B5B; letter-spacing: -0.5px; }
-          .brand p { font-size: 13px; color: #5B6B79; margin-top: 4px; }
-          .inv-box { display: flex; align-items: center; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; }
-          .inv-box img { width: 56px; height: 56px; object-fit: contain; }
-          .inv-info { display: flex; flex-direction: column; align-items: flex-start; direction: ltr; }
-          .inv-info span:first-child { font-size: 10px; font-weight: 700; color: #5B6B79; text-transform: uppercase; letter-spacing: 0.08em; }
-          .inv-info span:last-child { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: #002B5B; }
-          .inv-date { font-size: 11px; color: #5B6B79; margin-top: 6px; text-align: left; direction: ltr; }
+    final regularFontData = await rootBundle.load('assets/fonts/Cairo-Regular.ttf');
+    final boldFontData = await rootBundle.load('assets/fonts/Cairo-Bold.ttf');
+    final arabicFont = pw.Font.ttf(regularFontData);
+    final arabicFontBold = pw.Font.ttf(boldFontData);
 
-          /* META CARDS */
-          .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px; }
-          .meta-card { border-radius: 12px; padding: 14px 16px; border: 1px solid #E2E8F0; background: #F8FAFC; }
-          .meta-card.status { background: rgba(0,168,107,0.05); border-color: rgba(0,168,107,0.2); }
-          .meta-label { font-size: 10px; font-weight: 700; color: #5B6B79; margin-bottom: 6px; }
-          .meta-value { font-size: 14px; font-weight: 700; color: #002B5B; }
-          .meta-value.green { color: #00A86B; display: flex; align-items: center; gap: 6px; }
-          .dot { width: 7px; height: 7px; border-radius: 50%; background: #00A86B; display: inline-block; }
+    final doc = pw.Document(
+      theme: pw.ThemeData.withFont(
+        base: arabicFont,
+        bold: arabicFontBold,
+      ),
+    );
 
-          /* TABLE */
-          .table-wrap { border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; margin-bottom: 32px; }
-          table { width: 100%; border-collapse: collapse; font-size: 13px; }
-          thead tr { background: #002B5B; color: white; }
-          thead th { padding: 12px 18px; font-weight: 600; border-bottom: 1px solid #E2E8F0; }
-          thead th:first-child { text-align: right; }
-          thead th:not(:first-child) { text-align: center; }
-          thead th:last-child, thead th:nth-child(3) { text-align: left; direction: ltr; }
-          tbody tr:nth-child(odd) { background: #ffffff; }
-          tbody tr:nth-child(even) { background: #F8FAFC; }
-          tbody tr { border-bottom: 1px solid #E2E8F0; }
-          tbody td { padding: 13px 18px; border-left: 1px solid #E2E8F0; }
-          tbody td:first-child { text-align: right; font-weight: 600; color: #002B5B; border-left: 1px solid #E2E8F0; }
-          tbody td:nth-child(2) { text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-          tbody td:nth-child(3), tbody td:nth-child(4) { text-align: left; direction: ltr; font-family: 'JetBrains Mono', monospace; }
-          tbody td:nth-child(4) { font-weight: 700; color: #002B5B; }
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (pw.Context context) {
+          return pw.Directionality(
+            textDirection: pw.TextDirection.rtl,
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+              children: [
+                // Header section
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    // Brand and invoice title (right side - RTL)
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          'STOCKFLOW',
+                          style: pw.TextStyle(
+                            fontSize: 28,
+                            fontWeight: pw.FontWeight.bold,
+                            color: darkBlue,
+                          ),
+                        ),
+                        pw.SizedBox(height: 4),
+                        pw.Text(
+                          'فاتورة ضريبية مبسطة',
+                          style: pw.TextStyle(
+                            fontSize: 13,
+                            color: gray,
+                          ),
+                        ),
+                      ],
+                    ),
+                    // Invoice number, QR, date (left side - RTL)
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.end,
+                      children: [
+                        pw.Container(
+                          padding: const pw.EdgeInsets.all(12),
+                          decoration: pw.BoxDecoration(
+                            color: lightBg,
+                            border: pw.Border.all(color: borderColor),
+                            borderRadius: pw.BorderRadius.all(pw.Radius.circular(12)),
+                          ),
+                          child: pw.Row(
+                            children: [
+                              pw.Column(
+                                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                                children: [
+                                  pw.Text(
+                                    'Invoice No.',
+                                    style: pw.TextStyle(fontSize: 11, color: gray),
+                                  ),
+                                  pw.SizedBox(height: 2),
+                                  pw.Text(
+                                    'INV-${invoiceId.toString().padLeft(4, '0')}',
+                                    style: pw.TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: pw.FontWeight.bold,
+                                      color: darkBlue,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              pw.SizedBox(width: 12),
+                              pw.BarcodeWidget(
+                                barcode: pw.Barcode.qrCode(),
+                                data: 'INV-$invoiceId',
+                                width: 56,
+                                height: 56,
+                              ),
+                            ],
+                          ),
+                        ),
+                        pw.SizedBox(height: 6),
+                        pw.Text(
+                          'تاريخ الإصدار: ${_formatDate(createdAt)}',
+                          style: pw.TextStyle(fontSize: 12, color: gray),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                pw.SizedBox(height: 24),
+                pw.Divider(color: borderColor, height: 1),
+                pw.SizedBox(height: 24),
 
-          /* TOTALS */
-          .totals-wrap { display: flex; justify-content: flex-start; margin-top: auto; margin-bottom: 32px; }
-          .total-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 20px; width: 260px; font-size: 12px; }
-          .total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; direction: ltr; }
-          .total-row span:last-child { direction: rtl; color: #5B6B79; }
-          .total-divider { height: 1px; background: #E2E8F0; margin: 8px 0; }
-          .total-final { display: flex; justify-content: space-between; align-items: center; direction: ltr; }
-          .total-final .amount { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: #002B5B; }
-          .total-final .label { font-size: 13px; font-weight: 700; color: #002B5B; direction: rtl; }
+                // 3 info cards
+                pw.Row(
+                  children: [
+                    pw.Expanded(
+                      child: pw.Container(
+                        padding: const pw.EdgeInsets.all(16),
+                        decoration: pw.BoxDecoration(
+                          color: lightBg,
+                          borderRadius: pw.BorderRadius.all(pw.Radius.circular(12)),
+                        ),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              'حالة الفاتورة',
+                              style: pw.TextStyle(fontSize: 12, color: gray),
+                            ),
+                            pw.SizedBox(height: 8),
+                            pw.Row(
+                              children: [
+                                pw.Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: pw.BoxDecoration(
+                                    color: green,
+                                    shape: pw.BoxShape.circle,
+                                  ),
+                                ),
+                                pw.SizedBox(width: 6),
+                                pw.Text(
+                                  status == 'completed' ? 'مدفوعة ومكتملة' : 'مسودة',
+                                  style: pw.TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: pw.FontWeight.bold,
+                                    color: green,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(width: 12),
+                    pw.Expanded(
+                      child: pw.Container(
+                        padding: const pw.EdgeInsets.all(16),
+                        decoration: pw.BoxDecoration(
+                          color: lightBg,
+                          borderRadius: pw.BorderRadius.all(pw.Radius.circular(12)),
+                        ),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              'العميل / الجهة',
+                              style: pw.TextStyle(fontSize: 12, color: gray),
+                            ),
+                            pw.SizedBox(height: 8),
+                            pw.Text(
+                              contactName ?? 'بدون جهة',
+                              style: pw.TextStyle(
+                                fontSize: 14,
+                                fontWeight: pw.FontWeight.bold,
+                                color: darkBlue,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(width: 12),
+                    pw.Expanded(
+                      child: pw.Container(
+                        padding: const pw.EdgeInsets.all(16),
+                        decoration: pw.BoxDecoration(
+                          color: lightBg,
+                          borderRadius: pw.BorderRadius.all(pw.Radius.circular(12)),
+                        ),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              'نوع الفاتورة',
+                              style: pw.TextStyle(fontSize: 12, color: gray),
+                            ),
+                            pw.SizedBox(height: 8),
+                            pw.Text(
+                              _getInvoiceTypeLabel(type),
+                              style: pw.TextStyle(
+                                fontSize: 14,
+                                fontWeight: pw.FontWeight.bold,
+                                color: darkBlue,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                pw.SizedBox(height: 24),
 
-          /* NOTES */
-          .notes { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; margin-bottom: 24px; }
-          .notes-label { font-size: 10px; font-weight: 700; color: #5B6B79; margin-bottom: 6px; }
-          .notes-text { font-size: 13px; color: #334155; line-height: 1.7; }
+                // Items Table
+                pw.TableHelper.fromTextArray(
+                  context: context,
+                  headerDecoration: pw.BoxDecoration(
+                    color: darkBlue,
+                    borderRadius: pw.BorderRadius.vertical(top: pw.Radius.circular(8)),
+                  ),
+                  headerStyle: pw.TextStyle(
+                    color: PdfColors.white,
+                    fontWeight: pw.FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                  headerAlignment: pw.Alignment.centerRight,
+                  cellAlignment: pw.Alignment.centerRight,
+                  cellStyle: const pw.TextStyle(fontSize: 12),
+                  border: pw.TableBorder.all(
+                    color: borderColor,
+                    width: 1,
+                  ),
+                  headers: [
+                    'وصف البند / المنتج',
+                    'الكمية',
+                    if (!isWarehouse) ...[
+                      'سعر الوحدة',
+                      'الإجمالي',
+                    ],
+                  ],
+                  data: items.map((item) {
+                    final productName = item['product_name'] as String? ?? '';
+                    final quantity = item['quantity'].toString();
+                    final unitPrice = (item['unit_price'] as num?) ?? 0;
+                    final totalItem = (item['total'] as num?) ?? 0;
+                    return [
+                      productName,
+                      quantity,
+                      if (!isWarehouse) ...[
+                        '\$ ${unitPrice.toStringAsFixed(2)}',
+                        '\$ ${totalItem.toStringAsFixed(2)}',
+                      ],
+                    ];
+                  }).toList(),
+                ),
+                pw.SizedBox(height: 24),
 
-          /* FOOTER */
-          footer { border-top: 1px solid #E2E8F0; padding-top: 16px; display: flex; justify-content: space-between; font-size: 10px; color: #5B6B79; margin-top: auto; }
-          footer strong { color: #002B5B; }
-        </style>
-      </head>
-      <body>
-      <div class="page">
+                // Notes section
+                if (notes != null)
+                  pw.Container(
+                    padding: const pw.EdgeInsets.all(16),
+                    decoration: pw.BoxDecoration(
+                      color: lightBg,
+                      borderRadius: pw.BorderRadius.all(pw.Radius.circular(12)),
+                    ),
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          'ملاحظات',
+                          style: pw.TextStyle(
+                            fontSize: 13,
+                            fontWeight: pw.FontWeight.bold,
+                            color: darkBlue,
+                          ),
+                        ),
+                        pw.SizedBox(height: 8),
+                        pw.Text(
+                          notes.toString(),
+                          style: pw.TextStyle(fontSize: 12, color: gray),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (notes != null) pw.SizedBox(height: 24),
 
-        <header>
-          <div class="brand">
-            <h1>STOCKFLOW</h1>
-            <p>فاتورة ضريبية مبسطة</p>
-          </div>
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-            <div class="inv-box">
-              <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=INV-$invoiceId" alt="QR"/>
-              <div class="inv-info">
-                <span>Invoice No.</span>
-                <span>INV-${invoiceId.toString().padLeft(4, '0')}</span>
-              </div>
-            </div>
-            <p class="inv-date">تاريخ الإصدار: ${_formatDate(createdAt)}</p>
-          </div>
-        </header>
+                // Totals box (only for non-warehouse)
+                if (!isWarehouse)
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.start,
+                    children: [
+                      pw.Container(
+                        width: 220,
+                        padding: const pw.EdgeInsets.all(16),
+                        decoration: pw.BoxDecoration(
+                          color: lightBg,
+                          borderRadius: pw.BorderRadius.all(pw.Radius.circular(12)),
+                          border: pw.Border.all(color: borderColor),
+                        ),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                          children: [
+                            pw.Row(
+                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                              children: [
+                                pw.Text(
+                                  'المجموع الفرعي',
+                                  style: pw.TextStyle(fontSize: 13, color: gray),
+                                ),
+                                pw.Text(
+                                  '\$ ${total.toStringAsFixed(2)}',
+                                  style: pw.TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            pw.SizedBox(height: 8),
+                            pw.Row(
+                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                              children: [
+                                pw.Text(
+                                  'الضريبة (%0)',
+                                  style: pw.TextStyle(fontSize: 13, color: gray),
+                                ),
+                                pw.Text(
+                                  '\$ 0.00',
+                                  style: pw.TextStyle(
+                                    fontSize: 13,
+                                    color: gray,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            pw.SizedBox(height: 8),
+                            pw.Divider(color: borderColor, height: 1),
+                            pw.SizedBox(height: 8),
+                            pw.Row(
+                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                              children: [
+                                pw.Text(
+                                  'الإجمالي المستحق',
+                                  style: pw.TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: pw.FontWeight.bold,
+                                    color: darkBlue,
+                                  ),
+                                ),
+                                pw.Text(
+                                  '\$ ${total.toStringAsFixed(2)}',
+                                  style: pw.TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: pw.FontWeight.bold,
+                                    color: darkBlue,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
 
-        <div class="meta-grid">
-          <div class="meta-card status">
-            <div class="meta-label">حالة الفاتورة</div>
-            <div class="meta-value green"><span class="dot"></span>${status == 'completed' ? 'مدفوعة ومكتملة' : 'مسودة'}</div>
-          </div>
-          <div class="meta-card">
-            <div class="meta-label">العميل / الجهة</div>
-            <div class="meta-value">${contactName ?? 'بدون جهة'}</div>
-          </div>
-          <div class="meta-card">
-            <div class="meta-label">نوع الفاتورة</div>
-            <div class="meta-value">${_getInvoiceTypeLabel(type)}</div>
-          </div>
-        </div>
+                pw.Spacer(),
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>وصف البند / المنتج</th>
-                <th>الكمية</th>
-                ${!isWarehouse ? '<th>سعر الوحدة</th><th>الإجمالي</th>' : ''}
-              </tr>
-            </thead>
-            <tbody>
-              ${items.map((item) {
-                final productName = item['product_name'];
-                final quantity = item['quantity'];
-                final unitPrice = item['unit_price'] as num;
-                final totalItem = item['total'] as num;
-                return '''
-                  <tr>
-                    <td>$productName</td>
-                    <td>$quantity</td>
-                    ${!isWarehouse ? '''<td>\$ ${unitPrice.toStringAsFixed(2)}</td><td>\$ ${totalItem.toStringAsFixed(2)}</td>''' : ''}
-                  </tr>
-                ''';
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        ${notes != null ? '''
-        <div class="notes">
-          <div class="notes-label">ملاحظات</div>
-          <div class="notes-text">$notes</div>
-        </div>''' : ''}
-
-        ${!isWarehouse ? '''
-        <div class="totals-wrap">
-          <div class="total-box">
-            <div class="total-row">
-              <span style="font-family:monospace; font-weight:600;">\$ ${total.toStringAsFixed(2)}</span>
-              <span>المجموع الفرعي</span>
-            </div>
-            <div class="total-row" style="padding-bottom:8px; border-bottom:1px solid #E2E8F0;">
-              <span style="font-family:monospace; color:#94a3b8;">\$ 0.00</span>
-              <span>الضريبة (%0)</span>
-            </div>
-            <div class="total-divider"></div>
-            <div class="total-final">
-              <span class="amount">\$ ${total.toStringAsFixed(2)}</span>
-              <span class="label">الإجمالي المستحق</span>
-            </div>
-          </div>
-        </div>''' : ''}
-
-        <footer>
-          <span>تم الإنشاء آلياً بواسطة تطبيق <strong>StockFlow</strong></span>
-          <span dir="ltr">© 2026 StockFlow Solutions. All rights reserved.</span>
-        </footer>
-
-      </div>
-      </body>
-      </html>
-    ''';
+                // Footer
+                pw.Divider(color: borderColor, height: 1),
+                pw.SizedBox(height: 16),
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(
+                      'تم الإنشاء آلياً بواسطة تطبيق StockFlow',
+                      style: pw.TextStyle(fontSize: 11, color: gray),
+                    ),
+                    pw.Text(
+                      '© 2026 StockFlow Solutions. All rights reserved.',
+                      style: pw.TextStyle(fontSize: 11, color: gray),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
 
     try {
-      // ignore: deprecated_member_use
-      final pdfBytes = await Printing.convertHtml(
-        format: const PdfPageFormat(
-          210 * PdfPageFormat.mm,
-          297 * PdfPageFormat.mm,
-          marginAll: 0,
-        ),
-        html: html,
-      );
+      final pdfBytes = await doc.save();
       await Printing.sharePdf(
         bytes: pdfBytes,
         filename: 'invoice_$invoiceId.pdf',
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('PDF Export Error: $error');
+      debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('خطأ'),
-          content: const Text('حدث خطأ أثناء تصدير الفاتورة'),
+          content: Text('حدث خطأ أثناء تصدير الفاتورة: $error'),
           actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('موافق'))],
         ),
       );

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,76 +18,421 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta http-equiv="Content-Security-Policy"
+        content="
+          default-src 'self' data: blob: https:;
+          script-src 'self' 'unsafe-inline' 'unsafe-eval'
+                     https://unpkg.com
+                     https://cdn.jsdelivr.net
+                     https://www.gstatic.com
+                     https://www.google.com
+                     https://www.gstatic.cn;
+          style-src 'self' 'unsafe-inline'
+                     https://cdn.jsdelivr.net
+                     https://fonts.googleapis.com;
+          font-src 'self' data:
+                     https://fonts.gstatic.com
+                     https://cdn.jsdelivr.net;
+          img-src 'self' data: blob: https:
+                   https://*.googleusercontent.com
+                   https://lh3.googleusercontent.com
+                   https://*.supabase.co;
+          connect-src 'self' data: blob: ws: wss:
+                      https://*.supabase.co
+                      https://*.supabase.com
+                      https://identitytoolkit.googleapis.com
+                      https://securetoken.googleapis.com
+                      https://oauth2.googleapis.com
+                      https://openidconnect.googleapis.com
+                      https://www.googleapis.com
+                      https://accounts.google.com
+                      https://*.google.com
+                      https://unpkg.com
+                      https://cdn.jsdelivr.net
+                      https://fonts.gstatic.com
+                      https://www.gstatic.com
+                      http://localhost:*
+                      http://127.0.0.1:*;
+          frame-src 'self'
+                    https://accounts.google.com
+                    https://*.google.com
+                    https://*.supabase.co
+                    https://*.supabase.com;
+          media-src 'self' blob: data:;
+          worker-src 'self' blob: data:;
+          object-src 'none';
+          base-uri 'self';
+          form-action 'self' https://accounts.google.com https://*.google.com;
+        ">
+  <meta name="description" content="StockFlow — نظام إدارة المخزون والمبيعات والفواتير متعدد المنصات">
+  <meta name="keywords" content="مخزون, مبيعات, فواتير, باركود, Flutter Web, StockFlow, إدارة مخزون">
+  <meta name="author" content="StockFlow Team">
+  <meta name="robots" content="noindex, nofollow">
 
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="stockflow">
+  <!-- Viewport / Responsive -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="color-scheme" content="light">
+
+  <!-- Theme colors (الشريط العلوي للمتصفحات والموبايل) -->
+  <meta name="theme-color" content="#1971c2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1864ab" media="(prefers-color-scheme: dark)">
+  <meta name="msapplication-TileColor" content="#1971c2">
+  <meta name="msapplication-navbutton-color" content="#1971c2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="StockFlow">
+  <link rel="mask-icon" href="favicon.png" color="#1971c2">
+
+  <!-- iOS / PWA Icons -->
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/svg+xml" href="favicon.png">
 
-  <title>stockflow</title>
+  <title>StockFlow — نظام إدارة المخزون والمبيعات</title>
   <link rel="manifest" href="manifest.json">
-  <!-- html5-qrcode library -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <!-- Preconnect hints للأداء (لـ OAuth و CDN وماسح الباركود) -->
+  <link rel="preconnect" href="https://accounts.google.com" crossorigin>
+  <link rel="preconnect" href="https://oauth2.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://pijfwpscemnkyaridfla.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="dns-prefetch" href="https://unpkg.com">
+  <link rel="dns-prefetch" href="https://accounts.google.com">
+  <link rel="dns-prefetch" href="https://pijfwpscemnkyaridfla.supabase.co">
+
+  <!-- html5-qrcode library (ماسح الباركود على الويب) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer
+          onerror="document.dispatchEvent(new CustomEvent('html5qrfailed'));"></script>
+
+  <style>
+    /* ===== إعدادات عامة للصفحة (RTL — العربية أولاً) ===== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: #faf9fe;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+                   Arial, "Noto Sans Arabic", "Cairo", "Noto Sans", sans-serif;
+      color: #1a1b1f;
+      direction: rtl;
+      text-align: right;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    #loading-indicator, #error-fallback {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(25,113,194,0.10), transparent 60%),
+        linear-gradient(180deg, #faf9fe 0%, #eef2ff 100%);
+      z-index: 1000;
+      transition: opacity 250ms ease;
+    }
+    #loading-indicator.hidden, #error-fallback.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sf-logo-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1971c2 0%, #1e88e5 100%);
+      box-shadow: 0 10px 30px rgba(25, 113, 194, 0.22);
+      color: #fff;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+      margin-bottom: 22px;
+      user-select: none;
+    }
+    .sf-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1b1f;
+      margin: 0 0 4px 0;
+    }
+    .sf-subtitle {
+      font-size: 14px;
+      color: #717785;
+      margin: 0 0 28px 0;
+    }
+    .sf-spinner {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      margin-bottom: 20px;
+    }
+    .sf-spinner::before,
+    .sf-spinner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+    }
+    .sf-spinner::before {
+      border-top-color: #1971c2;
+      border-right-color: #1971c2;
+      animation: sf-spin 1s linear infinite;
+    }
+    .sf-spinner::after {
+      inset: 8px;
+      border-bottom-color: rgba(25, 113, 194, 0.35);
+      border-left-color: rgba(25, 113, 194, 0.35);
+      animation: sf-spin 1.6s linear infinite reverse;
+    }
+    @keyframes sf-spin {
+      to { transform: rotate(360deg); }
+    }
+    .sf-loader-track {
+      width: min(360px, 80vw);
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(25, 113, 194, 0.10);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .sf-loader-bar {
+      display: block;
+      height: 100%;
+      width: 40%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1971c2, #4dabf7, #1971c2);
+      background-size: 200% 100%;
+      animation: sf-shimmer 1.3s ease-in-out infinite;
+    }
+    @keyframes sf-shimmer {
+      0%   { transform: translateX(-80%); background-position: 200% 0; }
+      100% { transform: translateX(320%); background-position: -200% 0; }
+    }
+    .sf-hint {
+      font-size: 13px;
+      color: #868e96;
+      max-width: 460px;
+      text-align: center;
+      line-height: 1.7;
+    }
+    .sf-hint b { color: #495057; }
+
+    /* ===== حالة الخطأ ===== */
+    #error-fallback {
+      display: none;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(224,49,49,0.10), transparent 60%),
+        linear-gradient(180deg, #fff5f5 0%, #ffe3e3 100%);
+    }
+    #error-fallback.visible {
+      display: flex;
+    }
+    .sf-error-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(224, 49, 49, 0.08);
+      color: #e03131;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      border: 2px solid rgba(224, 49, 49, 0.18);
+    }
+    .sf-error-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #c92a2a;
+      margin: 0 0 10px 0;
+    }
+    .sf-error-body {
+      font-size: 14px;
+      color: #495057;
+      max-width: 520px;
+      text-align: center;
+      line-height: 1.8;
+      margin: 0 0 22px 0;
+    }
+    .sf-actions {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .sf-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 180ms ease, background 180ms ease;
+      font-family: inherit;
+    }
+    .sf-btn:active { transform: translateY(1px); }
+    .sf-btn-primary {
+      background: #1971c2;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(25,113,194,0.22);
+    }
+    .sf-btn-primary:hover { background: #1864ab; }
+    .sf-btn-ghost {
+      background: #fff;
+      color: #1971c2;
+      border: 1px solid rgba(25,113,194,0.25);
+    }
+    .sf-btn-ghost:hover { background: #e7f5ff; }
+    .sf-small-hint {
+      font-size: 12px;
+      color: #868e96;
+      direction: ltr;
+      unicode-bidi: plaintext;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(0,0,0,0.03);
+      padding: 6px 10px;
+      border-radius: 8px;
+      max-width: 560px;
+      overflow: auto;
+      text-align: left;
+    }
+
+    /* ===== Flutter canvas المستهدف ===== */
+    #flt-glass-pane,
+    flt-glass-pane,
+    flt-scene-host,
+    flt-renderer-host {
+      background: transparent !important;
+    }
+  </style>
 </head>
 <body>
+  <!-- شاشة التحميل الأولي (تظهر قبل بدء تشغيل Flutter) -->
+  <div id="loading-indicator" role="status" aria-live="polite" aria-label="جاري تحميل تطبيق StockFlow">
+    <div class="sf-logo-ring">SF</div>
+    <h1 class="sf-title">StockFlow</h1>
+    <p class="sf-subtitle">نظام إدارة المخزون والمبيعات والفواتير</p>
+    <div class="sf-spinner" aria-hidden="true"></div>
+    <div class="sf-loader-track" aria-hidden="true"><span class="sf-loader-bar"></span></div>
+    <p class="sf-hint">
+      <b>جاري تحميل التطبيق...</b><br>
+      إذا استغرق الأمر وقتاً طويلاً، تأكد من الاتصال بالإنترنت واضغط على تحديث الصفحة.
+    </p>
+  </div>
+
+  <!-- شاشة الخطأ الاحتياطية (تظهر فقط في حال فشل تحميل Flutter نهائياً) -->
+  <div id="error-fallback" role="alert" aria-live="assertive">
+    <div class="sf-error-icon" aria-hidden="true">!</div>
+    <h2 class="sf-error-title">تعذّر تشغيل التطبيق</h2>
+    <p class="sf-error-body" id="error-body">
+      تعذّر تحميل مكونات Flutter بشكل كامل. قد يكون السبب بطء الاتصال، أو عدم دعم بعض ميزات المتصفح، أو مشكلة مؤقتة.
+      جرّب الخطوات التالية بالترتيب:
+      <br>
+      ١) اضغط على «تحديث الصفحة».<br>
+      ٢) تأكد من أن المتصفح حديث (Chrome / Edge / Safari أحدث إصدار).<br>
+      ٣) جرّب فتح التطبيق في نافذة خاصة (Incognito) للتأكد من عدم وجود مشكلة في الـ Cache.<br>
+      ٤) تأكد من أن جدران الحماية والـ VPN لا تمنع الوصول إلى <span dir="ltr" style="unicode-bidi: plaintext;">*.googleapis.com</span> و <span dir="ltr" style="unicode-bidi: plaintext;">*.supabase.co</span>.
+    </p>
+    <div class="sf-actions">
+      <button class="sf-btn sf-btn-primary" onclick="location.reload();">
+        🔄 تحديث الصفحة
+      </button>
+      <button class="sf-btn sf-btn-ghost" onclick="window.location.search = ''; window.location.hash = ''; location.reload();">
+        🧹 مسح المعاملات وإعادة التشغيل
+      </button>
+    </div>
+    <p class="sf-small-hint" id="error-code">(لا يوجد سجل خطأ حتى الآن — سيظهر هنا عند رصده)</p>
+  </div>
+
   <!-- Global functions for html5-qrcode integration with Flutter -->
   <script>
-    let html5QrCodeScanner = null;
-    let barcodeCallback = null;
-    let pendingStop = null;
+    (function () {
+      let html5QrCodeScanner = null;
+      let barcodeCallback = null;
+      let pendingStop = null;
 
-    window.initializeScannerInDiv = function(divId) {
-      const div = document.getElementById(divId);
-      if (!div) {
-        console.error("Div with id", divId, "not found!");
-        return;
-      }
+      window.initializeScannerInDiv = function (divId) {
+        const div = document.getElementById(divId);
+        if (!div) {
+          console.error('[StockFlow/Scanner] Div with id', divId, 'not found!');
+          return;
+        }
+        if (typeof Html5Qrcode === 'undefined') {
+          console.error('[StockFlow/Scanner] Html5Qrcode library is NOT loaded yet. Check your Internet/CDN (unpkg) access.');
+          document.dispatchEvent(new CustomEvent('html5qrfailed'));
+          return;
+        }
 
-      const startNewScanner = function() {
-        html5QrCodeScanner = new Html5Qrcode(divId);
-        html5QrCodeScanner.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 250, height: 250 } },
-          (decodedText) => {
-            console.log("QR/Barcode detected:", decodedText);
-            if (barcodeCallback) {
-              barcodeCallback(decodedText);
-            }
-          },
-          (errorMessage) => {
-            // Ignore scan errors
+        const startNewScanner = function () {
+          try {
+            html5QrCodeScanner = new Html5Qrcode(divId);
+            html5QrCodeScanner.start(
+              { facingMode: "environment" },
+              { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+              function (decodedText) {
+                console.log('[StockFlow/Scanner] QR/Barcode detected:', decodedText);
+                if (barcodeCallback) {
+                  try { barcodeCallback(decodedText); }
+                  catch (e) { console.error('[StockFlow/Scanner] callback threw:', e); }
+                }
+              },
+              function (_errorMessage) { /* ignore per-frame decode errors */ }
+            ).catch(function (err) {
+              console.error('[StockFlow/Scanner] Error starting scanner:', err);
+            });
+          } catch (e) {
+            console.error('[StockFlow/Scanner] Unexpected exception during start:', e);
           }
-        ).catch(err => console.error("Error starting scanner:", err));
+        };
+
+        if (pendingStop && typeof pendingStop.then === 'function') {
+          pendingStop.then(startNewScanner).catch(startNewScanner);
+        } else {
+          startNewScanner();
+        }
       };
 
-      // Wait for any pending stop operation to actually complete before starting a new scan
-      if (pendingStop) {
-        pendingStop.then(startNewScanner).catch(startNewScanner);
-      } else {
-        startNewScanner();
-      }
-    };
+      window.stopScanner = function () {
+        if (html5QrCodeScanner) {
+          const scannerToStop = html5QrCodeScanner;
+          html5QrCodeScanner = null;
+          barcodeCallback = null;
+          try {
+            pendingStop = scannerToStop.stop()
+              .then(function () { try { scannerToStop.clear(); } catch (_) {} })
+              .catch(function (err) { console.error('[StockFlow/Scanner] Error stopping scanner:', err); })
+              .finally(function () { pendingStop = null; });
+          } catch (e) {
+            console.error('[StockFlow/Scanner] Unexpected exception while stopping:', e);
+            pendingStop = Promise.resolve();
+          }
+        }
+      };
 
-    window.stopScanner = function() {
-      if (html5QrCodeScanner) {
-        const scannerToStop = html5QrCodeScanner;
-        html5QrCodeScanner = null;
-        barcodeCallback = null;
-        pendingStop = scannerToStop.stop()
-          .then(() => scannerToStop.clear())
-          .catch(err => console.error("Error stopping scanner:", err))
-          .finally(() => { pendingStop = null; });
-      }
-    };
-
-    window.setBarcodeCallback = function(callback) {
-      barcodeCallback = callback;
-    };
+      window.setBarcodeCallback = function (callback) {
+        barcodeCallback = callback;
+      };
+    })();
   </script>
 
   <!--
@@ -99,5 +444,96 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+
+  <!-- Timeout + Fallback handler: إخفاء شاشة التحميل عند تحميل Flutter أو عرض شاشة الخطأ بعد المهلة -->
+  <script>
+    (function () {
+      const MAX_WAIT_MS = 30 * 1000; /* 30 ثانية كحد أقصى للتحميل */
+      const MIN_LOADING_MS = 400;    /* عرض شاشة التحميل على الأقل لـ 400ms لتجنب الوميض */
+      const startAt = Date.now();
+      const loading = document.getElementById('loading-indicator');
+      const fallback = document.getElementById('error-fallback');
+      const errorBody = document.getElementById('error-body');
+      const errorCode = document.getElementById('error-code');
+      let timeoutId = null;
+      let failed = false;
+
+      function elapsed() { return Date.now() - startAt; }
+
+      function hideLoadingSafe() {
+        if (!loading || loading.classList.contains('hidden')) return;
+        const waitLeft = Math.max(0, MIN_LOADING_MS - elapsed());
+        setTimeout(function () {
+          loading.classList.add('hidden');
+          setTimeout(function () {
+            try { loading.style.display = 'none'; } catch (_) {}
+          }, 300);
+        }, waitLeft);
+      }
+
+      function showFallback(reason, details) {
+        if (failed) return;
+        failed = true;
+        hideLoadingSafe();
+        if (!fallback) return;
+        fallback.classList.add('visible');
+        if (errorCode) {
+          errorCode.textContent = reason + (details ? ' | Details: ' + details : '');
+        }
+        if (errorBody && reason === 'timeout') {
+          errorBody.insertAdjacentHTML(
+            'beforeend',
+            '<br><br><b style="color:#c92a2a;">الخطأ المحتمل الأكثر شيوعاً:</b> فشل تحميل <code style="background:#fff;border:1px solid #e9ecef;padding:1px 4px;border-radius:4px;">flutter_bootstrap.js</code> أو <code style="background:#fff;border:1px solid #e9ecef;padding:1px 4px;border-radius:4px;">main.dart.js</code> بسبب انقطاع الاتصال أو مشكلة في الـ CDN.'
+          );
+        }
+      }
+
+      timeoutId = setTimeout(function () {
+        showFallback('timeout', 'Did not receive Flutter "first frame" within ' + (MAX_WAIT_MS / 1000) + 's.');
+      }, MAX_WAIT_MS);
+
+      document.addEventListener('html5qrfailed', function () {
+        console.warn('[StockFlow/HTML] html5-qrcode failed to load from unpkg CDN. QR Scanner on Web will be unavailable.');
+      });
+
+      window.addEventListener('error', function (ev) {
+        const msg = (ev && ev.message) ? ev.message : String(ev.error || ev);
+        if (msg && /flutter/i.test(msg) || (ev && ev.filename && /flutter/i.test(ev.filename))) {
+          console.error('[StockFlow/HTML] Flutter-related script error captured:', msg, ev.filename, ev.lineno, ev.colno);
+          errorCode.textContent = 'SCRIPT_ERROR | ' + msg + ' | ' + (ev.filename || '') + ':' + (ev.lineno || '') + ':' + (ev.colno || '');
+        }
+      }, true);
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        console.error('[StockFlow/HTML] Unhandled Promise rejection during init:', ev && ev.reason);
+      });
+
+      function waitForFlutterReady() {
+        let attempts = 0;
+        const id = setInterval(function () {
+          attempts++;
+          const pane = document.querySelector('flt-glass-pane') ||
+                       document.getElementById('flt-glass-pane') ||
+                       document.querySelector('flt-renderer-host') ||
+                       (window.flutter && typeof window.flutter.view !== 'undefined');
+          if (pane || attempts > 300) { /* 30 ثانية إضافية للـ polling (100ms * 300) */
+            clearInterval(id);
+            if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+            if (pane) {
+              hideLoadingSafe();
+            } else {
+              showFallback('notfound', 'Could not find Flutter glass-pane after polling.');
+            }
+          }
+        }, 100);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', waitForFlutterReady);
+      } else {
+        waitForFlutterReady();
+      }
+    })();
+  </script>
 </body>
 </html>

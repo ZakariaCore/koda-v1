@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
+import '../config/environment.dart';
 import '../db/database.dart';
 
 const String _backupTokenKey = 'backup_token';
@@ -27,11 +28,17 @@ Future<ServerConfig?> getServerConfig() async {
   final url = prefs.getString(_backupServerUrlKey);
   final token = prefs.getString(_backupTokenKey);
   
-  if (url == null || token == null) {
+  if (token == null) {
     return null;
   }
   
-  return ServerConfig(url: url, token: token);
+  final effectiveUrl = url ?? Environment.backupServerUrl;
+  
+  if (effectiveUrl == null || effectiveUrl.trim().isEmpty) {
+    return null;
+  }
+  
+  return ServerConfig(url: effectiveUrl, token: token);
 }
 
 Future<Map<String, dynamic>> uploadBackup() async {
